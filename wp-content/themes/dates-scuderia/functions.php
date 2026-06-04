@@ -5,7 +5,7 @@
  */
 if (!defined('ABSPATH')) { exit; }
 
-define('DS_SCUDERIA_THEME_VERSION', '1.4.0');
+define('DS_SCUDERIA_THEME_VERSION', '1.5.0');
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -102,10 +102,56 @@ function ds_scuderia_get_hero_text($post_id = null) {
     ];
 }
 
+function ds_scuderia_sanitize_checkbox($checked) {
+    return ((isset($checked) && true == $checked) ? 1 : 0);
+}
+
 add_action('customize_register', function ($wp_customize) {
+    $wp_customize->add_panel('ds_scuderia_brand_panel', [
+        'title' => __('Scuderia Website Content', 'dates-scuderia'),
+        'priority' => 125,
+        'description' => __('Edit common homepage and footer content without touching code.', 'dates-scuderia'),
+    ]);
+
+    $wp_customize->add_section('ds_scuderia_homepage', [
+        'title' => __('Homepage Sections', 'dates-scuderia'),
+        'panel' => 'ds_scuderia_brand_panel',
+        'priority' => 10,
+    ]);
+
+    $home_settings = [
+        'ds_home_intro_eyebrow' => ['label' => 'Intro eyebrow', 'default' => 'Quick, Bold, Decisive', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_intro_title' => ['label' => 'Intro title', 'default' => 'Direct importation and distribution of high-end agricultural products.', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_intro_text' => ['label' => 'Intro paragraph', 'default' => 'We are a company engaged in the direct importation and distribution of high-end products related to helping agricultural producers achieve their goals related to lessening disease pressure, increasing biosecurity, improving efficiency, and enhancing the overall growth of their operations, among others. We also provide services related to these matters for our clients.', 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
+        'ds_home_offerings_eyebrow' => ['label' => 'Offerings eyebrow', 'default' => 'What We’re Offering', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_offerings_title' => ['label' => 'Offerings title', 'default' => 'Best-in-class products and innovative services', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_offerings_intro' => ['label' => 'Offerings intro', 'default' => 'We only offer the highest quality products from the most reputable suppliers to ensure improved performance and a satisfying experience for everyone.', 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
+        'ds_home_products_eyebrow' => ['label' => 'Products CTA eyebrow', 'default' => 'Products & Services', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_products_title' => ['label' => 'Products CTA title', 'default' => 'Research-based and high-performance products', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_products_text' => ['label' => 'Products CTA text', 'default' => 'Browse Scuderia products by species and classification on the Products page.', 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
+        'ds_home_products_button' => ['label' => 'Products button text', 'default' => 'View Product Categories', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_suppliers_eyebrow' => ['label' => 'Suppliers eyebrow', 'default' => 'Our Trusted Suppliers', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_suppliers_title' => ['label' => 'Suppliers title', 'default' => 'Trusted supplier network', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_suppliers_text' => ['label' => 'Suppliers paragraph', 'default' => 'We bring you only the best possible products from these suppliers. We want to ensure great performance and reliability when addressing your concerns or helping you exceed your goals.', 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
+        'ds_home_supplier_names' => ['label' => 'Supplier names, one per line', 'default' => "Farmabase\nXVet GmbH\nPeruvian Pharmaceutical\nCima\nAidmics", 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
+        'ds_home_contact_eyebrow' => ['label' => 'Contact eyebrow', 'default' => 'Contact Us', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_contact_title' => ['label' => 'Contact title', 'default' => 'Ready to discuss your farm or production requirements?', 'sanitize' => 'sanitize_text_field'],
+        'ds_home_contact_email' => ['label' => 'Contact email', 'default' => 'admin@scuderiaph.com', 'sanitize' => 'sanitize_email'],
+        'ds_home_show_page_content' => ['label' => 'Show content from the Home page editor', 'default' => 0, 'sanitize' => 'ds_scuderia_sanitize_checkbox', 'type' => 'checkbox'],
+    ];
+    foreach ($home_settings as $id => $args) {
+        $wp_customize->add_setting($id, ['default' => $args['default'], 'sanitize_callback' => $args['sanitize']]);
+        $wp_customize->add_control($id, [
+            'label' => __($args['label'], 'dates-scuderia'),
+            'section' => 'ds_scuderia_homepage',
+            'type' => $args['type'] ?? 'text',
+        ]);
+    }
+
     $wp_customize->add_section('ds_scuderia_footer', [
-        'title' => __('Scuderia Footer Details', 'dates-scuderia'),
-        'priority' => 130,
+        'title' => __('Footer Details', 'dates-scuderia'),
+        'panel' => 'ds_scuderia_brand_panel',
+        'priority' => 20,
     ]);
     $settings = [
         'ds_footer_tagline' => ['label' => 'Footer tagline', 'default' => 'Passion for Excellence', 'sanitize' => 'sanitize_text_field'],
