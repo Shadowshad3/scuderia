@@ -144,6 +144,154 @@ function ds_scuderia_render_species_products($species_term, $limit = -1) {
     return $out;
 }
 
+
+
+function ds_scuderia_home_offering_defaults() {
+    return [
+        'Swine' => [
+            'Anticoccidials',
+            'Non-Antibiotic Growth Promotion and Performance Enhancement',
+            'Non-Antibiotic Diarrhea Control',
+            'NSAIDs',
+            'Antimicrobial',
+            'Dewormers',
+            'Fly Control',
+            'Energy Supplementation',
+            'Disinfectants',
+            'Swine Weighing Scale',
+            'Sperm Analyzer',
+        ],
+        'Poultry' => [
+            'Gut Health',
+            'Non-Antibiotic Growth Promotion and Performance Enhancement',
+            'Non-Antibiotic Diarrhea Control',
+            'NSAIDs',
+            'Antimicrobial',
+            'Dewormers',
+            'Fly Control',
+            'Energy Supplementation',
+            'Disinfectants',
+        ],
+        'Aquaculture' => [
+            'Digestive Integrity',
+            'Disease Control',
+            'Energy Supplementation',
+            'Non-Antibiotic Growth Promotion and Performance',
+            'Pathogen Reduction',
+            'Pellet Durability',
+            'Toxin Binders',
+            'Water Quality Assurance',
+        ],
+        'Crop Nutrition' => [
+            'Foliar Fertilizers',
+            'Soil Conditioners',
+        ],
+    ];
+}
+
+function ds_scuderia_get_home_offering_items_for_species($species_name) {
+    $items = [];
+
+    $species = get_term_by('name', $species_name, 'species');
+    if ($species && !is_wp_error($species)) {
+        $products = get_posts([
+            'post_type' => 'scuderia_product',
+            'posts_per_page' => -1,
+            'fields' => 'ids',
+            'tax_query' => [[
+                'taxonomy' => 'species',
+                'field' => 'term_id',
+                'terms' => $species->term_id,
+            ]],
+        ]);
+
+        if (!empty($products)) {
+            $term_ids = [];
+            foreach ($products as $product_id) {
+                $terms = wp_get_post_terms($product_id, 'product_classification');
+                if (!empty($terms) && !is_wp_error($terms)) {
+                    foreach ($terms as $term) {
+                        $term_ids[$term->term_id] = $term->name;
+                    }
+                }
+            }
+            if (!empty($term_ids)) {
+                $items = array_values($term_ids);
+                natcasesort($items);
+                $items = array_values($items);
+            }
+        }
+    }
+
+    $defaults = ds_scuderia_home_offering_defaults();
+    if (empty($items) && isset($defaults[$species_name])) {
+        $items = $defaults[$species_name];
+    }
+
+    return apply_filters('ds_scuderia_home_offering_items', $items, $species_name);
+}
+
+add_shortcode('ds_scuderia_home_offerings', function ($atts) {
+    $atts = shortcode_atts([
+        'eyebrow' => 'What We’re Offering',
+        'title' => 'Best-in-class products and innovative services',
+        'intro' => 'We only offer the highest quality products from the most reputable suppliers to ensure improved performance and a satisfying experience for everyone.',
+        'species' => 'Swine,Poultry,Aquaculture,Crop Nutrition',
+    ], $atts, 'ds_scuderia_home_offerings');
+
+    $species_names = array_filter(array_map('trim', explode(',', $atts['species'])));
+    if (empty($species_names)) {
+        $species_names = array_keys(ds_scuderia_home_offering_defaults());
+    }
+
+    ob_start();
+    ?>
+    <section class="home-offerings-section" data-home-offerings="scuderia">
+        <div class="container">
+            <div class="home-offerings-heading">
+                <p class="eyebrow"><?php echo esc_html($atts['eyebrow']); ?></p>
+                <h2><?php echo esc_html($atts['title']); ?></h2>
+                <p><?php echo esc_html($atts['intro']); ?></p>
+            </div>
+            <div class="home-offerings-layout">
+                <div class="home-offering-tabs" role="tablist" aria-label="Product offering species">
+                    <?php foreach ($species_names as $index => $species_name):
+                        $target = 'home-offering-' . sanitize_title($species_name);
+                    ?>
+                        <button class="home-offering-tab<?php echo $index === 0 ? ' is-active' : ''; ?>" type="button" data-target="<?php echo esc_attr($target); ?>">
+                            <?php echo esc_html($species_name); ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
+                <div class="home-offering-panels">
+                    <?php foreach ($species_names as $index => $species_name):
+                        $target = 'home-offering-' . sanitize_title($species_name);
+                        $items = ds_scuderia_get_home_offering_items_for_species($species_name);
+                    ?>
+                        <div id="<?php echo esc_attr($target); ?>" class="home-offering-panel<?php echo $index === 0 ? ' is-active' : ''; ?>">
+                            <div class="home-offering-panel-inner">
+                                <h3><?php echo esc_html($species_name); ?></h3>
+                                <?php if (!empty($items)): ?>
+                                    <ul>
+                                        <?php foreach ($items as $item): ?>
+                                            <li><?php echo esc_html($item); ?></li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                <?php else: ?>
+                                    <p>No classifications added yet.</p>
+                                <?php endif; ?>
+                                <a class="offering-link" href="<?php echo esc_url(home_url('/products/')); ?>">View products →</a>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        </div>
+    </section>
+    <?php
+    return ob_get_clean();
+});
+
 add_shortcode('ds_scuderia_product_summary', function () {
     if (get_post_type() !== 'scuderia_product') { return ''; }
 

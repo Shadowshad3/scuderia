@@ -42,4 +42,18 @@ document.addEventListener('DOMContentLoaded', () => {
       }));
     });
   });
+
+  document.querySelectorAll('[data-home-offerings="scuderia"]').forEach((wrap) => {
+    const tabs = wrap.querySelectorAll('.home-offering-tab');
+    const panels = wrap.querySelectorAll('.home-offering-panel');
+
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.classList.remove('is-active'));
+      panels.forEach((panel) => panel.classList.remove('is-active'));
+      tab.classList.add('is-active');
+      const panel = wrap.querySelector(`#${tab.dataset.target}`);
+      if (panel) panel.classList.add('is-active');
+    }));
+  });
+
 });

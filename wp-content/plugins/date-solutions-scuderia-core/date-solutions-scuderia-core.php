@@ -3,14 +3,14 @@
  * Plugin Name: Date Solutions Scuderia Core
  * Plugin URI: https://datesolutions.com.ph/
  * Description: Proprietary Scuderia.ph core plugin by Date Solutions. Registers product CPT, classification tabs, careers form, and starter content.
- * Version: 1.4.1
+ * Version: 1.5.0
  * Author: Date Solutions
  * Author URI: https://datesolutions.com.ph/
  * Text Domain: date-solutions-scuderia-core
  */
 if (!defined('ABSPATH')) { exit; }
 
-define('DS_SCUDERIA_CORE_VERSION', '1.4.0');
+define('DS_SCUDERIA_CORE_VERSION', '1.5.0');
 define('DS_SCUDERIA_CORE_PATH', plugin_dir_path(__FILE__));
 
 require_once DS_SCUDERIA_CORE_PATH . 'includes/products.php';
