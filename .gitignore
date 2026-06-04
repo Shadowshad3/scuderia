@@ -32,3 +32,13 @@ debug.log
 Thumbs.db
 .vscode/
 .idea/
+
+# Ignore default WordPress placeholders/plugins/themes
+wp-content/index.php
+wp-content/plugins/index.php
+wp-content/plugins/akismet/
+wp-content/plugins/hello.php
+wp-content/themes/index.php
+wp-content/themes/twentytwentyfive/
+wp-content/themes/twentytwentyfour/
+wp-content/themes/twentytwentythree/
