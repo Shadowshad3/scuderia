@@ -1,0 +1,34 @@
+# WordPress core
+/wp-admin/
+/wp-includes/
+/wp-*.php
+/index.php
+/xmlrpc.php
+/license.txt
+/readme.html
+
+# Sensitive files
+wp-config.php
+.env
+*.sql
+*.sql.gz
+*.zip
+*.tar.gz
+
+# Uploads and cache
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/upgrade/
+/wp-content/backups/
+/wp-content/ai1wm-backups/
+
+# Logs
+*.log
+debug.log
+
+# Local/dev
+.ddev/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
