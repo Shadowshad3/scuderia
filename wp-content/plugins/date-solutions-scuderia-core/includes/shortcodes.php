@@ -94,7 +94,7 @@ function ds_scuderia_render_species_products($species_term, $limit = -1) {
 
         $products[] = [
             'id' => $post_id,
-            'title' => get_the_title(),
+            'title' => function_exists('ds_scuderia_product_display_title') ? ds_scuderia_product_display_title($post_id) : get_the_title(),
             'excerpt' => get_the_excerpt(),
             'permalink' => get_permalink(),
             'image' => get_the_post_thumbnail_url($post_id, 'medium_large'),
@@ -103,6 +103,8 @@ function ds_scuderia_render_species_products($species_term, $limit = -1) {
             'supplier' => get_post_meta($post_id, '_ds_supplier', true),
             'subtitle' => get_post_meta($post_id, '_ds_subtitle', true),
             'consumed_via' => get_post_meta($post_id, '_ds_consumed_via', true),
+            'icon_label' => get_post_meta($post_id, '_ds_icon_label', true),
+            'select_area_only' => function_exists('ds_scuderia_product_is_select_area_only') ? ds_scuderia_product_is_select_area_only($post_id) : false,
         ];
     }
     wp_reset_postdata();
@@ -130,7 +132,7 @@ function ds_scuderia_render_species_products($species_term, $limit = -1) {
         if ($p['image']) {
             $out .= '<span class="product-thumb" style="background-image:url(' . esc_url($p['image']) . ')"></span>';
         } else {
-            $out .= '<span class="product-thumb product-thumb-placeholder"><span>' . esc_html(mb_substr($p['title'], 0, 2)) . '</span></span>';
+            $out .= '<span class="product-thumb product-thumb-placeholder"><span>' . esc_html($p['icon_label'] ?: mb_substr($p['title'], 0, 2)) . '</span></span>';
         }
         $out .= '<span class="badge">' . esc_html($badge) . '</span>';
         $out .= '<h3>' . esc_html($p['title']) . '</h3>';
@@ -140,6 +142,12 @@ function ds_scuderia_render_species_products($species_term, $limit = -1) {
         $out .= '</a>';
     }
     $out .= '</div>';
+    foreach ($products as $p) {
+        if (!empty($p['select_area_only'])) {
+            $out .= '<p class="product-area-note">* For select areas only.</p>';
+            break;
+        }
+    }
 
     return $out;
 }
@@ -316,6 +324,9 @@ add_shortcode('ds_scuderia_product_summary', function () {
         $out .= '<tr><th>' . esc_html($label) . '</th><td>' . esc_html($value) . '</td></tr>';
     }
     $out .= '</tbody></table>';
+    if (function_exists('ds_scuderia_product_is_select_area_only') && ds_scuderia_product_is_select_area_only(get_the_ID())) {
+        $out .= '<p class="product-area-note">* For select areas only.</p>';
+    }
 
     return $out;
 });
@@ -342,8 +353,7 @@ function ds_scuderia_textarea_to_section($meta_key, $title, $as_list = false) {
 
 add_shortcode('ds_scuderia_product_details', function () {
     if (get_post_type() !== 'scuderia_product') { return ''; }
-    $out  = ds_scuderia_textarea_to_section('_ds_features', 'Main Features', true);
-    $out .= ds_scuderia_textarea_to_section('_ds_formula', 'Formula / Composition');
+    $out  = ds_scuderia_textarea_to_section('_ds_formula', 'Formula / Composition');
     $out .= ds_scuderia_textarea_to_section('_ds_directions', 'Directions for Use');
     $out .= ds_scuderia_textarea_to_section('_ds_withdrawal', 'Withdrawal Period');
     $out .= ds_scuderia_textarea_to_section('_ds_presentation', 'Presentation / Notes');

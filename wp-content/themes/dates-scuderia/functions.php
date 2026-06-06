@@ -5,7 +5,7 @@
  */
 if (!defined('ABSPATH')) { exit; }
 
-define('DS_SCUDERIA_THEME_VERSION', '1.5.0');
+define('DS_SCUDERIA_THEME_VERSION', '1.6.0');
 
 add_action('after_setup_theme', function () {
     add_theme_support('title-tag');
@@ -133,10 +133,11 @@ add_action('customize_register', function ($wp_customize) {
         'ds_home_suppliers_eyebrow' => ['label' => 'Suppliers eyebrow', 'default' => 'Our Trusted Suppliers', 'sanitize' => 'sanitize_text_field'],
         'ds_home_suppliers_title' => ['label' => 'Suppliers title', 'default' => 'Trusted supplier network', 'sanitize' => 'sanitize_text_field'],
         'ds_home_suppliers_text' => ['label' => 'Suppliers paragraph', 'default' => 'We bring you only the best possible products from these suppliers. We want to ensure great performance and reliability when addressing your concerns or helping you exceed your goals.', 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
-        'ds_home_supplier_names' => ['label' => 'Supplier names, one per line', 'default' => "Farmabase\nXVet GmbH\nPeruvian Pharmaceutical\nCima\nAidmics", 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
+        'ds_home_supplier_names' => ['label' => 'Supplier names, one per line', 'default' => "Farmabase\nXVet GmbH\nPeruvian Pharmaceutical\nCima\nAidmics\nADM", 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
         'ds_home_contact_eyebrow' => ['label' => 'Contact eyebrow', 'default' => 'Contact Us', 'sanitize' => 'sanitize_text_field'],
         'ds_home_contact_title' => ['label' => 'Contact title', 'default' => 'Ready to discuss your farm or production requirements?', 'sanitize' => 'sanitize_text_field'],
         'ds_home_contact_email' => ['label' => 'Contact email', 'default' => 'admin@scuderiaph.com', 'sanitize' => 'sanitize_email'],
+        'ds_home_contact_phone' => ['label' => 'Contact phone', 'default' => '+639228347984', 'sanitize' => 'sanitize_text_field'],
         'ds_home_show_page_content' => ['label' => 'Show content from the Home page editor', 'default' => 0, 'sanitize' => 'ds_scuderia_sanitize_checkbox', 'type' => 'checkbox'],
     ];
     foreach ($home_settings as $id => $args) {
@@ -156,6 +157,7 @@ add_action('customize_register', function ($wp_customize) {
     $settings = [
         'ds_footer_tagline' => ['label' => 'Footer tagline', 'default' => 'Passion for Excellence', 'sanitize' => 'sanitize_text_field'],
         'ds_footer_email' => ['label' => 'Footer email', 'default' => 'admin@scuderiaph.com', 'sanitize' => 'sanitize_email'],
+        'ds_footer_phone' => ['label' => 'Footer phone', 'default' => '+639228347984', 'sanitize' => 'sanitize_text_field'],
         'ds_footer_address' => ['label' => 'Footer address', 'default' => 'Villa Scuderia, 178 Libis Kaliwa, Duhat, Bocaue, Bulacan', 'sanitize' => 'sanitize_textarea_field', 'type' => 'textarea'],
         'ds_footer_copyright' => ['label' => 'Copyright text', 'default' => 'Scuderia Marketing and Distribution Corporation. Website by Date Solutions.', 'sanitize' => 'sanitize_text_field'],
     ];

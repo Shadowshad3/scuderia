@@ -12,6 +12,7 @@
             <h3>Contact Us</h3>
             <?php $email = get_theme_mod('ds_footer_email', 'admin@scuderiaph.com'); ?>
             <p>Email: <a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a></p>
+            <?php $phone = get_theme_mod('ds_footer_phone', '+639228347984'); if ($phone): ?><p>Phone: <a href="tel:<?php echo esc_attr(preg_replace('/\s+/', '', $phone)); ?>"><?php echo esc_html($phone); ?></a></p><?php endif; ?>
             <p><?php echo nl2br(esc_html(get_theme_mod('ds_footer_address', 'Villa Scuderia, 178 Libis Kaliwa, Duhat, Bocaue, Bulacan'))); ?></p>
         </div>
         <div>

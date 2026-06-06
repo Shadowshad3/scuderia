@@ -53,6 +53,7 @@ function ds_scuderia_product_summary_metabox($post) {
         'consumed_via' => 'Consumed Via',
         'brochure_url' => 'Brochure / PDF URL',
         'gallery_ids' => 'Product Gallery Image IDs',
+        'icon_label' => 'Product Icon Label',
     ];
 
     echo '<p><strong>Images:</strong> Use the normal WordPress <em>Featured Image</em> box for the main product image. For multiple images, upload them in Media Library and paste their IDs in <em>Product Gallery Image IDs</em> separated by commas.</p>';
@@ -65,7 +66,7 @@ function ds_scuderia_product_summary_metabox($post) {
     }
 
     $textarea_fields = [
-        'features' => 'Main Features - one bullet per line',
+        'features' => 'Main Features - hidden on front-end' ,
         'formula' => 'Formula / Composition',
         'directions' => 'Directions for Use',
         'withdrawal' => 'Withdrawal Period',
@@ -85,7 +86,7 @@ add_action('save_post_scuderia_product', function ($post_id) {
     if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) { return; }
     if (!current_user_can('edit_post', $post_id)) { return; }
 
-    $text_fields = ['supplier','brand','subtitle','description','active_ingredient','formulation','packaging','consumed_via','gallery_ids'];
+    $text_fields = ['supplier','brand','subtitle','description','active_ingredient','formulation','packaging','consumed_via','gallery_ids','icon_label'];
     foreach ($text_fields as $field) {
         update_post_meta($post_id, '_ds_' . $field, sanitize_text_field($_POST['ds_' . $field] ?? ''));
     }
@@ -122,6 +123,10 @@ function ds_scuderia_install_terms() {
         'Pellet Durability',
         'Toxin Binders',
         'Water Quality Assurance',
+        'Swine Weighing Scale',
+        'Sperm Analyzer',
+        'Foliar Fertilizers',
+        'Soil Conditioners',
         'General Products',
     ];
     foreach ($classes as $term) {
@@ -130,7 +135,7 @@ function ds_scuderia_install_terms() {
 }
 
 function ds_scuderia_seed_products() {
-    $seed_version = '2026-06-04-excel-v2';
+    $seed_version = '2026-06-06-client-update-v1';
     if (get_option('ds_scuderia_products_seeded_version') === $seed_version) { return; }
 
     $products = ds_scuderia_seed_product_data();
@@ -164,10 +169,11 @@ function ds_scuderia_seed_products() {
             wp_set_object_terms($post_id, $p['species'], 'species');
             wp_set_object_terms($post_id, $p['classification'], 'product_classification');
 
-            foreach (['supplier','brand','subtitle','description','active_ingredient','formulation','packaging','consumed_via'] as $field) {
+            foreach (['supplier','brand','subtitle','description','active_ingredient','formulation','packaging','consumed_via','icon_label'] as $field) {
                 update_post_meta($post_id, '_ds_' . $field, $p[$field] ?? '');
             }
 
+            if (empty($p['icon_label'])) { update_post_meta($post_id, '_ds_icon_label', ds_scuderia_product_icon_label_from_name($p['title'], $p['brand'] ?? '')); }
             update_post_meta($post_id, '_ds_features', $features);
             foreach (['formula','directions','withdrawal','presentation'] as $field) {
                 if (!empty($p[$field])) {
@@ -176,6 +182,8 @@ function ds_scuderia_seed_products() {
             }
         }
     }
+
+    ds_scuderia_retire_removed_products();
 
     update_option('ds_scuderia_products_seeded', 1);
     update_option('ds_scuderia_products_seeded_version', $seed_version);
@@ -195,15 +203,67 @@ function ds_scuderia_build_default_product_content($p) {
     if (!empty($p['subtitle'])) {
         $out .= '<p class="product-subtitle"><strong>' . esc_html($p['subtitle']) . '</strong></p>';
     }
-    if (!empty($p['features'])) {
-        $out .= '<h2>Main Features</h2><ul>';
-        foreach ($p['features'] as $feature) {
-            $out .= '<li>' . esc_html($feature) . '</li>';
-        }
-        $out .= '</ul>';
-    }
-    $out .= '<p><em>Update this page with the final approved brochure copy, dosage instructions, and product image before public launch.</em></p>';
     return $out;
+}
+
+function ds_scuderia_product_icon_label_from_name($title, $brand = '') {
+    $haystack = strtoupper($title . ' ' . $brand);
+    $map = [
+        'ENERGY CORE PREMIX' => 'ECP',
+        'ENERGY CORE LIQUID' => 'ECL',
+        'FARMAXILIN WSP' => 'Fx WSP',
+        'SPECTOMIX WSP' => 'Sm WSP',
+        'SUPRAMULIN 80' => 'Sn80',
+        'SUPRAMULIN 20' => 'Sn20',
+        'FARMAFLOR 30' => 'Ff30',
+        'FARMAFLOR 10' => 'Ff10',
+        'FARMAFLOR 4' => 'Ff4',
+        'FARMAXILIN 50' => 'Fx50',
+        'ISPERM MCASA' => 'IS',
+        'METAVOLIN HERBAL' => 'MH',
+        'CONTROL PIG' => 'CP',
+        '42 DEGREE' => '42D',
+        'BESTAQUAM' => 'BQ',
+        'FB-DOXI' => 'Fd',
+        'HI-BAC' => 'Hb',
+        'IVERBASE' => 'Iv',
+        'OXYVERM' => 'Ov',
+        'LINCOFARM' => 'Lf',
+        'MAX-MINERAL' => 'MM',
+        'PROMOTIN TR' => 'Pt',
+        'SPECTOMIX' => 'Sm',
+        'T-GROW' => 'Tg',
+        'TURBOVIM' => 'Tv',
+    ];
+    foreach ($map as $needle => $label) {
+        if (strpos($haystack, $needle) !== false) { return $label; }
+    }
+    return mb_substr(preg_replace('/[^A-Za-z0-9]/', '', $brand ?: $title), 0, 2);
+}
+
+function ds_scuderia_product_is_select_area_only($post_id) {
+    $supplier = get_post_meta($post_id, '_ds_supplier', true);
+    $brand = get_post_meta($post_id, '_ds_brand', true);
+    $title = get_the_title($post_id);
+    return (strcasecmp($supplier, 'ADM') === 0 || stripos($brand . ' ' . $title, 'Bestaquam') !== false);
+}
+
+function ds_scuderia_product_display_title($post_id = null) {
+    $post_id = $post_id ?: get_the_ID();
+    $title = get_the_title($post_id);
+    if (ds_scuderia_product_is_select_area_only($post_id) && substr($title, -1) !== '*') {
+        $title .= '*';
+    }
+    return $title;
+}
+
+function ds_scuderia_retire_removed_products() {
+    foreach (['FARMAFLOR 50 Premix', 'Farmaflor 50'] as $title) {
+        $post = get_page_by_title($title, OBJECT, 'scuderia_product');
+        if ($post && $post->post_status !== 'draft') {
+            wp_update_post(['ID' => $post->ID, 'post_status' => 'draft']);
+        }
+    }
 }
 
 function ds_scuderia_seed_product_data() {
@@ -252,21 +312,6 @@ function ds_scuderia_seed_product_data() {
                     'formulation' => 'In-Feed, 20%',
                     'packaging' => '10kg Pail',
                     'features' => ['Helps control enteric diseases in swine and mycoplasmosis in poultry.', 'Thermostability and multidose stability.', 'Excellent miscibility.'],
-                ],
-        [
-                    'title' => 'FARMAFLOR 50 Premix',
-                    'aliases' => [],
-                    'supplier' => 'Farmabase',
-                    'species' => ['Swine', 'Poultry'],
-                    'classification' => ['Antibiotics'],
-                    'consumed_via' => 'Feed',
-                    'brand' => 'Farmaflor 50',
-                    'subtitle' => 'Florfenicol 50% Premix',
-                    'description' => 'Antimicrobial',
-                    'active_ingredient' => 'Florfenicol',
-                    'formulation' => 'In-Feed, 50%',
-                    'packaging' => '1kg Sachet',
-                    'features' => ['Superior control of bacterial disease, specialized for aqua.', 'Thermostable and safe for different stages of production.', 'High liposolubility for rapid absorption.'],
                 ],
         [
                     'title' => 'FARMAFLOR 30 Premix',
@@ -676,7 +721,7 @@ function ds_scuderia_seed_product_data() {
         [
                     'title' => 'OILIS HC Premix',
                     'aliases' => [],
-                    'supplier' => 'Wisium',
+                    'supplier' => 'ADM',
                     'species' => ['Poultry'],
                     'classification' => ['Anticoccidials'],
                     'consumed_via' => 'Feed',
@@ -691,7 +736,7 @@ function ds_scuderia_seed_product_data() {
         [
                     'title' => 'T5X Premium',
                     'aliases' => [],
-                    'supplier' => 'Wisium',
+                    'supplier' => 'ADM',
                     'species' => ['Swine', 'Poultry'],
                     'classification' => ['Non-Antibiotic Growth Promotion and Performance Enhancement'],
                     'consumed_via' => 'Feed',
@@ -706,7 +751,7 @@ function ds_scuderia_seed_product_data() {
         [
                     'title' => 'B-Safe HC',
                     'aliases' => [],
-                    'supplier' => 'Wisium',
+                    'supplier' => 'ADM',
                     'species' => ['Swine', 'Poultry', 'Aquaculture', 'Ruminants', 'All Species'],
                     'classification' => ['Non-Antibiotic Growth Promotion and Performance Enhancement'],
                     'consumed_via' => 'Feed',
@@ -721,7 +766,7 @@ function ds_scuderia_seed_product_data() {
         [
                     'title' => 'Power Jet SD',
                     'aliases' => [],
-                    'supplier' => 'Wisium',
+                    'supplier' => 'ADM',
                     'species' => ['Swine', 'Poultry', 'Aquaculture', 'Ruminants', 'All Species'],
                     'classification' => ['Non-Antibiotic Growth Promotion and Performance Enhancement'],
                     'consumed_via' => 'Feed',
@@ -736,7 +781,7 @@ function ds_scuderia_seed_product_data() {
         [
                     'title' => 'Purlite',
                     'aliases' => [],
-                    'supplier' => 'Wisium',
+                    'supplier' => 'ADM',
                     'species' => ['Swine', 'Poultry'],
                     'classification' => ['Litter Conditioner'],
                     'consumed_via' => 'Feed',
@@ -751,7 +796,7 @@ function ds_scuderia_seed_product_data() {
         [
                     'title' => 'Perfegg',
                     'aliases' => [],
-                    'supplier' => 'Wisium',
+                    'supplier' => 'ADM',
                     'species' => ['Poultry'],
                     'classification' => ['Non-Antibiotic Growth Promotion and Performance Enhancement'],
                     'consumed_via' => 'Feed',
@@ -768,7 +813,7 @@ function ds_scuderia_seed_product_data() {
                     'aliases' => ['Control Pig'],
                     'supplier' => 'Cima',
                     'species' => ['Swine'],
-                    'classification' => ['Equipment'],
+                    'classification' => ['Swine Weighing Scale'],
                     'consumed_via' => '',
                     'brand' => 'Control Pig',
                     'subtitle' => 'Swine Weighing Scale',
@@ -777,6 +822,23 @@ function ds_scuderia_seed_product_data() {
                     'formulation' => 'Weighing Scale',
                     'packaging' => 'Wooden Crate',
                     'features' => ['Fast and accurate weighing of pigs in motion.', 'Time and labor savings due to ease of use.', 'Historical weight data can be gathered through USB drive.'],
+                ],
+
+        [
+                    'title' => 'iSperm MCasa',
+                    'aliases' => ['iSperm', 'MCasa'],
+                    'supplier' => 'Aidmics',
+                    'species' => ['Swine'],
+                    'classification' => ['Sperm Analyzer'],
+                    'consumed_via' => '',
+                    'brand' => 'iSperm',
+                    'subtitle' => 'Smart Semen Analyzer',
+                    'description' => 'Equipment',
+                    'active_ingredient' => '',
+                    'formulation' => 'Semen Analyzer',
+                    'packaging' => 'Portable Carrying Case',
+                    'icon_label' => 'IS',
+                    'features' => [],
                 ],
     ];
 }

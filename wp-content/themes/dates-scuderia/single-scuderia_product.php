@@ -6,7 +6,7 @@
     <div class="hero-overlay"></div>
     <div class="container hero-content">
         <p class="eyebrow">Product Details</p>
-        <h1><?php the_title(); ?></h1>
+        <h1><?php echo esc_html(function_exists('ds_scuderia_product_display_title') ? ds_scuderia_product_display_title(get_the_ID()) : get_the_title()); ?></h1>
         <?php $subtitle = get_post_meta(get_the_ID(), '_ds_subtitle', true); if ($subtitle): ?>
             <p><?php echo esc_html($subtitle); ?></p>
         <?php endif; ?>
@@ -19,7 +19,7 @@
             <?php if (has_post_thumbnail()): ?>
                 <figure class="single-product-image"><?php the_post_thumbnail('large'); ?></figure>
             <?php else: ?>
-                <figure class="single-product-image product-image-placeholder"><span><?php echo esc_html(mb_substr(get_the_title(), 0, 2)); ?></span></figure>
+                <figure class="single-product-image product-image-placeholder"><span><?php echo esc_html(get_post_meta(get_the_ID(), '_ds_icon_label', true) ?: mb_substr(get_the_title(), 0, 2)); ?></span></figure>
             <?php endif; ?>
 
             <div class="product-main-content">

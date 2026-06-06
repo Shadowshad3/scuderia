@@ -17,7 +17,7 @@ $feature_cards = [
     ['Swine Equipment', 'Swine weighing scale, sperm analyzer, and precision tools.'],
 ];
 
-$suppliers_raw = get_theme_mod('ds_home_supplier_names', "Farmabase\nXVet GmbH\nPeruvian Pharmaceutical\nCima\nAidmics");
+$suppliers_raw = get_theme_mod('ds_home_supplier_names', "Farmabase\nXVet GmbH\nPeruvian Pharmaceutical\nCima\nAidmics\nADM");
 $suppliers = array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $suppliers_raw)));
 ?>
 <section class="hero hero-home">
@@ -88,6 +88,7 @@ if (shortcode_exists('ds_scuderia_home_offerings')) {
         <div>
             <?php $email = get_theme_mod('ds_home_contact_email', 'admin@scuderiaph.com'); ?>
             <p>Email: <a href="mailto:<?php echo antispambot(esc_attr($email)); ?>"><?php echo antispambot(esc_html($email)); ?></a></p>
+            <?php $phone = get_theme_mod('ds_home_contact_phone', '+639228347984'); if ($phone): ?><p>Phone: <a href="tel:<?php echo esc_attr(preg_replace('/\s+/', '', $phone)); ?>"><?php echo esc_html($phone); ?></a></p><?php endif; ?>
             <a class="btn btn-light" href="<?php echo esc_url(home_url('/contact-us/')); ?>">Contact Us</a>
         </div>
     </div>
